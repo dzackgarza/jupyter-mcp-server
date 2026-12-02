@@ -8,20 +8,24 @@ export GOARCH := env("GOARCH", "amd64")
 _help:
     @just -l
 
-# Generate README.md from lexer definitions
+[doc("Generate README.md from lexer definitions")]
+[private]
 readme:
     #!/usr/bin/env bash
     GOOS= GOARCH= ./table.py
 
-# Generate tokentype_string.go
+[doc("Generate tokentype_string.go")]
+[private]
 tokentype-string:
     go generate
 
-# Format JavaScript files
+[doc("Format JavaScript files")]
+[private]
 format-js:
     biome format --write cmd/chromad/static/index.js cmd/chromad/static/chroma.js
 
-# Build chromad binary
+[doc("Build chromad binary")]
+[private]
 chromad: wasm-exec chroma-wasm
     #!/usr/bin/env bash
     rm -rf build
@@ -31,14 +35,16 @@ chromad: wasm-exec chroma-wasm
     	esbuild --bundle cmd/chromad/static/index.css --minify --outfile=cmd/chromad/static/index.min.css
     cd cmd/chromad && CGOENABLED=0 go build -ldflags="-X 'main.version={{ version }}'" -o ../../build/chromad .
 
-# Copy wasm_exec.js from TinyGo
+[doc("Copy wasm_exec.js from TinyGo")]
+[private]
 wasm-exec:
     #!/usr/bin/env bash
     tinygoroot=$(tinygo env TINYGOROOT)
     mk cmd/chromad/static/wasm_exec.js : "$tinygoroot/targets/wasm_exec.js" -- \
     	install -m644 "$tinygoroot/targets/wasm_exec.js" cmd/chromad/static/wasm_exec.js
 
-# Build WASM binary
+[doc("Build WASM binary")]
+[private]
 chroma-wasm:
     #!/usr/bin/env bash
     if type tinygo > /dev/null 2>&1; then
@@ -49,7 +55,8 @@ chroma-wasm:
         	GOOS=js GOARCH=wasm go build -o cmd/chromad/static/chroma.wasm cmd/libchromawasm/main.go
     fi
 
-# Upload chromad to server
+[doc("Upload chromad to server")]
+[private]
 upload: chromad
     scp build/chromad root@swapoff.org:
     ssh root@swapoff.org 'install -m755 ./chromad /srv/http/swapoff.org/bin && service chromad restart'
